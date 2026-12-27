@@ -23,7 +23,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -o /out/driftline ./src/cmd/drif
 FROM debian:bookworm-slim AS runtime
 WORKDIR /workspace
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates \
+    && apt-get install -y --no-install-recommends ca-certificates git \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /out/driftline /usr/local/bin/driftline
 ENTRYPOINT ["driftline"]
