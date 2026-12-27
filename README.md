@@ -147,6 +147,7 @@ Packaged builds support Linux and Darwin, where Gitignore section updates use at
 ## Commands
 
 ```sh
+driftline init owner/repo
 driftline check
 driftline diff
 driftline update
