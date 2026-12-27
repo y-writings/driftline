@@ -1,0 +1,50 @@
+name: Request Codex review from Cursor
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+jobs:
+  relay:
+    if: |-
+      github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.login == 'cursor[bot]' &&
+      github.event.comment.user.type == 'Bot' &&
+      github.event.comment.body == '/codex-review'
+    runs-on: ubuntu-latest
+    steps:
+      # Actions string comparisons ignore case. Check the original event before using the PAT.
+      - name: Check exact command and sender
+        id: check
+        run: |
+          jq -r '
+            select(.comment.user.login == "cursor[bot]" and
+                   .comment.user.type == "Bot" and
+                   .comment.body == "/codex-review")
+            | "matched=true"
+          ' "$GITHUB_EVENT_PATH" >> "$GITHUB_OUTPUT"
+      - name: Post review request
+        if: steps.check.outputs.matched == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_REVIEW_PAT }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set the CODEX_REVIEW_PAT repository secret."
+            exit 1
+          fi
+
+          # The PR may have closed while this job was queued.
+          if ! state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .state 2>/dev/null); then
+            echo "::error::Could not read the pull request. Check CODEX_REVIEW_PAT access."
+            exit 1
+          fi
+          if [[ "$state" != open ]]; then
+            exit 0
+          fi
+
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --raw-field 'body=@codex review' --silent 2>/dev/null; then
+            echo "::error::Could not post the Codex review request. Check CODEX_REVIEW_PAT write access."
+            exit 1
+          fi
