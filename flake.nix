@@ -26,22 +26,13 @@
             pname = "driftline";
             version = "0.0.0";
 
-            src = pkgs.lib.cleanSourceWith {
-              src = ./.;
-              filter = path: _type:
-                let
-                  rel = pkgs.lib.removePrefix "${toString ./.}/" (toString path);
-                in
-                rel == "go.mod"
-                || rel == "go.sum"
-                || rel == "src"
-                || pkgs.lib.hasPrefix "src/" rel;
-            };
+            src = pkgs.lib.cleanSource ./.;
             subPackages = [ "src/cmd/driftline" ];
 
             vendorHash = "sha256-pbA/AlBz3cQYRTMnQ/qBPcinYOKokrBLNhkbRTq54gE=";
 
             nativeBuildInputs = [ pkgs.makeWrapper ];
+            nativeCheckInputs = [ pkgs.git ];
 
             postFixup = ''
               wrapProgram $out/bin/driftline \
@@ -54,7 +45,7 @@
             ];
 
             meta = {
-              description = "Copy files from a GitHub Source Repository into a Target Repository";
+              description = "Synchronize files from a GitHub Source Repository into a Target Repository";
               homepage = "https://github.com/y-writings/driftline";
               license = pkgs.lib.licenses.mit;
               mainProgram = "driftline";
@@ -76,6 +67,61 @@
         {
           inherit driftline;
           default = driftline;
+        });
+
+      checks = forEachSystem (system: pkgs:
+        let
+          goSrc = pkgs.lib.cleanSource ./.;
+        in
+        {
+          package = self.packages.${system}.driftline;
+
+          gofmt = pkgs.runCommand "driftline-gofmt" {
+            nativeBuildInputs = [ pkgs.go ];
+          } ''
+            cd ${goSrc}
+            unformatted="$(gofmt -l src)"
+            if [ -n "$unformatted" ]; then
+              echo "gofmt needed; run gofmt -w on:"
+              echo "$unformatted"
+              exit 1
+            fi
+            mkdir -p "$out"
+          '';
+
+          govet = pkgs.buildGoModule {
+            pname = "driftline-govet";
+            version = "0.0.0";
+            src = pkgs.lib.cleanSource ./.;
+            vendorHash = "sha256-pbA/AlBz3cQYRTMnQ/qBPcinYOKokrBLNhkbRTq54gE=";
+            nativeCheckInputs = [ pkgs.git ];
+            doCheck = false;
+            buildPhase = ''
+              runHook preBuild
+              go vet ./...
+              runHook postBuild
+            '';
+            installPhase = ''
+              mkdir -p "$out"
+            '';
+          };
+
+          gotest = pkgs.buildGoModule {
+            pname = "driftline-gotest";
+            version = "0.0.0";
+            src = pkgs.lib.cleanSource ./.;
+            vendorHash = "sha256-pbA/AlBz3cQYRTMnQ/qBPcinYOKokrBLNhkbRTq54gE=";
+            nativeBuildInputs = [ pkgs.git ];
+            doCheck = false;
+            buildPhase = ''
+              runHook preBuild
+              go test -count=1 ./...
+              runHook postBuild
+            '';
+            installPhase = ''
+              mkdir -p "$out"
+            '';
+          };
         });
     };
 }

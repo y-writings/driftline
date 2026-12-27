@@ -356,7 +356,6 @@ func (b planBuilder) targetBlockedByStaleFileAncestor(target string, staleDelete
 	return false, nil
 }
 
-
 func overlappingManagedTarget(target string, usedTargets map[string]string) (string, bool) {
 	for _, usedTarget := range sortedStringKeys(usedTargets) {
 		if isPathAncestor(usedTarget, target) || isPathAncestor(target, usedTarget) {
