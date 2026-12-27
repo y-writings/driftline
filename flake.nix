@@ -105,6 +105,23 @@
               mkdir -p "$out"
             '';
           };
+
+          gotest = pkgs.buildGoModule {
+            pname = "driftline-gotest";
+            version = "0.0.0";
+            src = pkgs.lib.cleanSource ./.;
+            vendorHash = "sha256-pbA/AlBz3cQYRTMnQ/qBPcinYOKokrBLNhkbRTq54gE=";
+            nativeBuildInputs = [ pkgs.git ];
+            doCheck = false;
+            buildPhase = ''
+              runHook preBuild
+              go test -count=1 ./...
+              runHook postBuild
+            '';
+            installPhase = ''
+              mkdir -p "$out"
+            '';
+          };
         });
     };
 }
