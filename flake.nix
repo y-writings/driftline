@@ -26,17 +26,7 @@
             pname = "driftline";
             version = "0.0.0";
 
-            src = pkgs.lib.cleanSourceWith {
-              src = ./.;
-              filter = path: _type:
-                let
-                  rel = pkgs.lib.removePrefix "${toString ./.}/" (toString path);
-                in
-                rel == "go.mod"
-                || rel == "go.sum"
-                || rel == "src"
-                || pkgs.lib.hasPrefix "src/" rel;
-            };
+            src = pkgs.lib.cleanSource ./.;
             subPackages = [ "src/cmd/driftline" ];
 
             vendorHash = "sha256-pbA/AlBz3cQYRTMnQ/qBPcinYOKokrBLNhkbRTq54gE=";
@@ -81,14 +71,7 @@
 
       checks = forEachSystem (system: pkgs:
         let
-          goSrc = pkgs.lib.cleanSourceWith {
-            src = ./.;
-            filter = path: _type:
-              let
-                rel = pkgs.lib.removePrefix "${toString ./.}/" (toString path);
-              in
-              rel == "src" || pkgs.lib.hasPrefix "src/" rel;
-          };
+          goSrc = pkgs.lib.cleanSource ./.;
         in
         {
           package = self.packages.${system}.driftline;
@@ -109,17 +92,7 @@
           govet = pkgs.buildGoModule {
             pname = "driftline-govet";
             version = "0.0.0";
-            src = pkgs.lib.cleanSourceWith {
-              src = ./.;
-              filter = path: _type:
-                let
-                  rel = pkgs.lib.removePrefix "${toString ./.}/" (toString path);
-                in
-                rel == "go.mod"
-                || rel == "go.sum"
-                || rel == "src"
-                || pkgs.lib.hasPrefix "src/" rel;
-            };
+            src = pkgs.lib.cleanSource ./.;
             vendorHash = "sha256-pbA/AlBz3cQYRTMnQ/qBPcinYOKokrBLNhkbRTq54gE=";
             nativeCheckInputs = [ pkgs.git ];
             doCheck = false;
