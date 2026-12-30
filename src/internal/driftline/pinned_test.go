@@ -48,3 +48,32 @@ func TestPinnedPartialFailureKeepsPreviousRecord(t *testing.T) {
 		t.Fatal("advanced record or accepted partial state")
 	}
 }
+
+func TestPinnedGitIgnoreChecksOnlyGeneratedSection(t *testing.T) {
+	root := t.TempDir()
+	sha := strings.Repeat("c", 40)
+	source := fakeSourceClient{files: map[string][]byte{
+		"org/repo@" + sha + ":" + ContractPath: []byte("version = 2\n[gitignore]\nentries=[\"generated\"]"),
+	}}
+	writeTargetRepositoryTestFile(t, root, SyncManifestPath, "version = 2\n[source]\nrepository=\"org/repo\"\nref=\"main\"")
+	section := string(renderGitIgnoreSection("org/repo", []string{"generated"}, []byte("\n")))
+	writeTargetRepositoryTestFile(t, root, GitIgnorePath, section)
+	plan := func() PinnedPlan {
+		p, err := BuildPinnedPlan(root, sha, source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	if err := (TargetRepository{Root: root}).ApplyPinned(plan()); err != nil {
+		t.Fatal(err)
+	}
+	writeTargetRepositoryTestFile(t, root, GitIgnorePath, "local\n"+section)
+	if p := plan(); p.Hold != "" || p.HasDrift() {
+		t.Fatal("target-owned content should be preserved")
+	}
+	writeTargetRepositoryTestFile(t, root, GitIgnorePath, strings.Replace(section, "generated", "local", 1))
+	if plan().Hold == "" {
+		t.Fatal("ignored local edit inside section")
+	}
+}
