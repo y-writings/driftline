@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "output": "pr-body",
+  "groups": [
+    {
+      "id": "documentation",
+      "label": "ドキュメント",
+      "includeSuffixes": [".md"]
+    },
+    {
+      "id": "tests",
+      "label": "テスト",
+      "includeSuffixes": ["_test.go"]
+    },
+    {
+      "id": "runtime",
+      "label": "実行コード",
+      "includeSuffixes": [".go"],
+      "excludeSuffixes": ["_test.go"]
+    }
+  ],
+  "fallbackLabel": "その他"
+}
