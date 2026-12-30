@@ -8,6 +8,7 @@ import (
 )
 
 type TargetRepository struct {
+	before                             map[string]string
 	Root                               string
 	validateAtomicGitIgnoreReplacement func() error
 	prepareSyncManifestRewrite         func(string, SyncManifest) (func() error, func() error, error)
@@ -71,6 +72,11 @@ func (r TargetRepository) Apply(plan Plan) (err error) {
 	changes := SortedChanges(plan.Changes)
 	for _, change := range changes {
 		if change.Status == StatusRemove && change.DeletesTarget {
+			if r.before != nil {
+				if err := r.verifyTarget(change); err != nil {
+					return err
+				}
+			}
 			if err := removeManagedTargetFile(change.TargetPath); err != nil {
 				return err
 			}
@@ -78,6 +84,12 @@ func (r TargetRepository) Apply(plan Plan) (err error) {
 	}
 	for _, change := range changes {
 		if (change.Status == StatusAdd || change.Status == StatusUpdate) && change.WritesTarget {
+			if r.before != nil {
+				if err := r.replacePinned(change); err != nil {
+					return err
+				}
+				continue
+			}
 			if err := writeFileBytes(change.TargetPath, change.SourceBytes); err != nil {
 				return err
 			}

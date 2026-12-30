@@ -12,6 +12,7 @@ type PlanOptions struct {
 	TargetDir string
 	Source    SourceClient
 	ForceKey  string
+	Commit    string
 }
 
 type Plan struct {
@@ -63,7 +64,10 @@ func BuildPlan(opts PlanOptions) (Plan, error) {
 	if err != nil {
 		return Plan{}, err
 	}
-	commit, err := opts.Source.ResolveRef(syncManifest.Source.Repository, syncManifest.Source.Ref)
+	commit := opts.Commit
+	if commit == "" {
+		commit, err = opts.Source.ResolveRef(syncManifest.Source.Repository, syncManifest.Source.Ref)
+	}
 	if err != nil {
 		return Plan{}, err
 	}
@@ -79,6 +83,11 @@ func BuildPlan(opts PlanOptions) (Plan, error) {
 		return Plan{}, err
 	}
 
+	if opts.Commit != "" {
+		if err := checkPinnedPaths(opts.TargetDir, syncManifest, contract); err != nil {
+			return Plan{}, err
+		}
+	}
 	builder := planBuilder{opts: opts, syncManifest: syncManifest, contract: contract, commit: commit}
 	return builder.build()
 }

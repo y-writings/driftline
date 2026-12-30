@@ -51,8 +51,11 @@ func (r Runner) Run(args []string, stdout, stderr io.Writer) error {
 			return err
 		}
 		return runDiff(r.Source, opts, stdout)
-	case "update":
+	case "plan", "update":
 		opts, err := parseUpdateOptions(args[1:])
+		if args[0] == "plan" || opts.Commit != "" {
+			return runPinned(r.Source, opts, args[0] == "plan", stdout, err)
+		}
 		if err != nil {
 			return err
 		}
@@ -73,6 +76,7 @@ type TargetOptions struct {
 type UpdateOptions struct {
 	TargetDir string
 	ForceKey  string
+	Commit    string
 }
 
 type InitOptions struct {
@@ -103,6 +107,13 @@ func parseUpdateOptions(args []string) (UpdateOptions, error) {
 			return opts, err
 		} else if ok {
 			opts.TargetDir = value
+			continue
+		}
+		if value, ok, err := parseStringOption(args, &i, "commit"); ok {
+			if err != nil || value == "" || opts.Commit != "" {
+				return opts, errors.New("--commit requires one full SHA")
+			}
+			opts.Commit = value
 			continue
 		}
 		if value, ok, err := parseStringOption(args, &i, "force"); err != nil {
@@ -167,6 +178,9 @@ func parseStringOption(args []string, index *int, name string) (string, bool, er
 			if *index+1 >= len(args) {
 				return "", true, fmt.Errorf("%s requires a value", prefix)
 			}
+			if strings.HasPrefix(args[*index+1], "--") {
+				return "", true, fmt.Errorf("%s requires a value", prefix)
+			}
 			*index = *index + 1
 			return args[*index], true, nil
 		}
@@ -197,6 +211,7 @@ commands:
   init owner/repo  create .driftline/sync.toml from a GitHub Source Repository
   check            check Target Repository state against the Contract
   diff             show planned content changes
+  plan             preview a pinned update as JSON (requires --commit)
   update           reconcile Managed files, Gitignore section, and Sync manifest
 
 examples:
@@ -208,6 +223,7 @@ examples:
 
 options:
   --target-dir string  target repository directory (default ".")
+  --commit SHA         plan/update safely at a full source commit
   --ref string         init-only ref to preserve in .driftline/sync.toml
   --force              init-only adopt existing regular Managed target files
   --force group.file   update-only one-time conflict overwrite
