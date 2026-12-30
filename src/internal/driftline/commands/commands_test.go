@@ -512,6 +512,7 @@ commands:
   init owner/repo  create .driftline/sync.toml from a GitHub Source Repository
   check            check Target Repository state against the Contract
   diff             show planned content changes
+  plan             preview a pinned update as JSON (requires --commit)
   update           reconcile Managed files, Gitignore section, and Sync manifest
 
 examples:
@@ -523,6 +524,7 @@ examples:
 
 options:
   --target-dir string  target repository directory (default ".")
+  --commit SHA         plan/update safely at a full source commit
   --ref string         init-only ref to preserve in .driftline/sync.toml
   --force              init-only adopt existing regular Managed target files
   --force group.file   update-only one-time conflict overwrite

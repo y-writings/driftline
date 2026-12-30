@@ -150,6 +150,7 @@ Packaged builds support Linux and Darwin, where Gitignore section updates use at
 driftline init owner/repo
 driftline check
 driftline diff
+driftline plan --commit "$SOURCE_SHA"
 driftline update
 ```
 
@@ -166,3 +167,33 @@ Force is not persisted in the Sync manifest.
 ## GitHub Authentication
 
 Public repositories work without configuration. Set `GITHUB_TOKEN` for private repositories or higher rate limits.
+
+## Pinned automation
+
+Build the CLI from a reviewed Driftline commit with `go build -o driftline ./src/cmd/driftline`. Use that same binary and the same Source Repository commit across targets. Supply a full 40-hex GitHub commit SHA. The manifest ref stays unchanged and is never resolved in pinned mode.
+
+For an existing target without a record, first identify a trusted commit that exactly matches its Managed files, default Contract paths, ownership and generated Gitignore section. Review any differences manually. Only an exact match can create the first record, without changing target content.
+
+```sh
+driftline plan --target-dir "$TARGET" --commit "$BASE_SHA"
+# After reviewing the safe initialization
+driftline update --target-dir "$TARGET" --commit "$BASE_SHA"
+# Later, inspect the exit code and JSON before updating
+driftline plan --target-dir "$TARGET" --commit "$SOURCE_SHA"
+driftline update --target-dir "$TARGET" --commit "$SOURCE_SHA"
+```
+
+`plan` writes nothing to the target. Its stdout is one JSON object with `status`, `changes` and, when available, `commit` and a hold `reason`. Each change gives a path, status and optional key. File actions are `add`, `update`, `remove`, `synced` or `conflict`. Ownership changes use `sync-manifest-add`, `sync-manifest-remove` and `mode-transition`. The `gitignore-section` key refers only to the generated block. Held actions are proposals only.
+
+| Exit | Status | Meaning |
+| --- | --- | --- |
+| 0 | unchanged | Already applied |
+| 2 | safe | Changes available, including record-only changes |
+| 3 | held | Review local changes, ownership or unsafe paths |
+| 1 | error | Invalid input, source or execution failure. See stderr |
+
+Pinned `update` recomputes the plan and returns 0 with `applied` or `unchanged`, 3 for a hold and 1 for errors. Never retry with force. Commit `.driftline/applied.json` alongside the manifest and files. It records the source commit, canonical manifest digest and Managed file SHA-256 hashes. Both commits must remain readable. Driftline reconstructs the previous state from source, including the generated section. Local edits, missing files, remapped paths and collisions block the entire update. Only unchanged owned files can be removed. Template files and text outside the generated section remain target-owned.
+
+Use an isolated checkout with one writer. Individual replacements are atomic on Linux and Darwin. A failure can leave partial changes. The record advances last after verification. Inspect and restore the previous checkout before retrying a partial update. Keep metadata under review along with source changes.
+
+Without an applied record, unpinned `update` retains its original overwrite and removal behavior. Once recorded, use `--commit` and omit `--force`. `check` and `diff` still follow the manifest ref and return 1 for drift or failure.
