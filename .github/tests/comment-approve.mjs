@@ -58,19 +58,24 @@ check("bot", g => { g.event.comment.user.type = "Bot"; });
 check("transferred repository", g => { g.event.repository.owner.id = 123456; });
 check("uppercase command", g => { g.event.comment.body = "APPROVE"; }, false, true);
 
-for (const job of [
-  workflow.jobs["approve-docs-and-config"],
-  parse(readFileSync(".github/workflows/00-entire-checkpoint-collection.yaml", "utf8")).jobs["update-pr-body"],
-]) {
-  const guard = new Parser(new Lexer(job.if).lex().tokens, ["github"], []).parse();
-  for (const full_name of ["owner/project", "fork/project", null]) {
+const docs = workflow.jobs["approve-docs-and-config"];
+const entire = parse(readFileSync(".github/workflows/00-entire-checkpoint-collection.yaml", "utf8"));
+for (const job of [docs, entire.jobs["update-pr-body"]]) {
+  const guard = new Parser(new Lexer(job.if).lex().tokens, ["github", "vars"], []).parse();
+  for (const [full_name, vars, expected] of [
+    ["owner/project", { PR_APPROVER_APP_ID: "123" }, true],
+    ["fork/project", { PR_APPROVER_APP_ID: "123" }, false],
+    [null, { PR_APPROVER_APP_ID: "123" }, false],
+    ["owner/project", {}, job !== docs],
+    ["owner/project", { PR_APPROVER_APP_ID: "" }, job !== docs],
+  ]) {
     const github = {
       event_name: "pull_request",
       repository: "owner/project",
       event: { pull_request: { head: { repo: { full_name } } } },
     };
-    const context = JSON.parse(JSON.stringify({ github }), data.reviver);
+    const context = JSON.parse(JSON.stringify({ github, vars }), data.reviver);
     const result = new Evaluator(guard, context).evaluate();
-    assert.equal(result.coerceString(), String(full_name === github.repository));
+    assert.equal(result.coerceString(), String(expected), job.name);
   }
 }
