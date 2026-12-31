@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/y-writings/driftline/src/internal/driftline/commands"
+	"github.com/yororaji/driftline/src/internal/driftline/commands"
 )
 
 func main() {

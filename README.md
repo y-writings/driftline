@@ -11,19 +11,19 @@ The Source Repository's Contract defines file identity, source paths, and mode. 
 Run with Nix:
 
 ```sh
-nix run github:y-writings/driftline
+nix run github:yororaji/driftline
 ```
 
 Build with Nix:
 
 ```sh
-nix build github:y-writings/driftline#driftline
+nix build github:yororaji/driftline#driftline
 ```
 
 Install into a Nix profile:
 
 ```sh
-nix profile install github:y-writings/driftline#driftline
+nix profile install github:yororaji/driftline#driftline
 ```
 
 Build from source with Go:

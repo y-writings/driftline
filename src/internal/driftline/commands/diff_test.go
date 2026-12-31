@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/y-writings/driftline/src/internal/driftline"
+	"github.com/yororaji/driftline/src/internal/driftline"
 )
 
 func TestPrintGitIgnoreDiffUsesPlannedSnapshotsInsteadOfLiveTarget(t *testing.T) {

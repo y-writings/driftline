@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/y-writings/driftline/src/internal/driftline"
+	"github.com/yororaji/driftline/src/internal/driftline"
 )
 
 func runDiff(source driftline.SourceClient, opts TargetOptions, stdout io.Writer) error {

@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/y-writings/driftline/src/internal/driftline"
+	"github.com/yororaji/driftline/src/internal/driftline"
 )
 
 func runInit(source driftline.SourceClient, opts InitOptions, stdout io.Writer) error {
