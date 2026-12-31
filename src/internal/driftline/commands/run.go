@@ -6,8 +6,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/y-writings/driftline/src/internal/driftline"
-	"github.com/y-writings/driftline/src/internal/driftline/github"
+	"github.com/yororaji/driftline/src/internal/driftline"
+	"github.com/yororaji/driftline/src/internal/driftline/github"
 )
 
 var errDrift = errors.New("drift detected")

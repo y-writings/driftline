@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/y-writings/driftline/src/internal/driftline"
+	"github.com/yororaji/driftline/src/internal/driftline"
 )
 
 var errChanges = errors.New("safe changes")

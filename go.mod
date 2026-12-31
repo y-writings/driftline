@@ -1,4 +1,4 @@
-module github.com/y-writings/driftline
+module github.com/yororaji/driftline
 
 go 1.26
 

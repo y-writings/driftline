@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/y-writings/driftline/src/internal/driftline"
+	"github.com/yororaji/driftline/src/internal/driftline"
 )
 
 func runUpdate(source driftline.SourceClient, opts UpdateOptions, stdout io.Writer) error {

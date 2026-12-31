@@ -46,7 +46,7 @@
 
             meta = {
               description = "Synchronize files from a GitHub Source Repository into a Target Repository";
-              homepage = "https://github.com/y-writings/driftline";
+              homepage = "https://github.com/yororaji/driftline";
               license = pkgs.lib.licenses.mit;
               mainProgram = "driftline";
             };
